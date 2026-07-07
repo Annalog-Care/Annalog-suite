@@ -1,10 +1,18 @@
 // Login portal: roster, PIN (salted hash in SecureStore, lockout), device
 // biometrics (Face ID via expo-local-authentication), geofence check, sessions.
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { all, byId, insert, update } from '../data/store';
+
+// SecureStore has no web implementation — fall back to AsyncStorage (localStorage)
+// in the browser. PINs are still stored as salted hashes either way.
+const secureGet = (k) => (Platform.OS === 'web' ? AsyncStorage.getItem(k) : SecureStore.getItemAsync(k));
+const secureSet = (k, v) => (Platform.OS === 'web' ? AsyncStorage.setItem(k, v) : SecureStore.setItemAsync(k, v));
+const secureDel = (k) => (Platform.OS === 'web' ? AsyncStorage.removeItem(k) : SecureStore.deleteItemAsync(k));
 import { setSession, peekSession, clearSession } from './session';
 import { distanceMeters } from '../utils/geo';
 
@@ -23,18 +31,18 @@ async function hashPin(salt, pin) {
 }
 
 export async function hasPin(staffId) {
-  return (await SecureStore.getItemAsync(pinKey(staffId))) !== null;
+  return (await secureGet(pinKey(staffId))) !== null;
 }
 
 export async function setPin(staffId, pin) {
   const salt = Crypto.randomUUID();
   const hash = await hashPin(salt, pin);
-  await SecureStore.setItemAsync(pinKey(staffId), JSON.stringify({ salt, hash }));
+  await secureSet(pinKey(staffId), JSON.stringify({ salt, hash }));
   attempts[staffId] = { count: 0, lockedUntil: 0 };
 }
 
 export async function resetPin(staffId) {
-  await SecureStore.deleteItemAsync(pinKey(staffId));
+  await secureDel(pinKey(staffId));
   attempts[staffId] = { count: 0, lockedUntil: 0 };
 }
 
@@ -44,7 +52,7 @@ export async function verifyPin(staffId, pin) {
   if (a.lockedUntil > now) {
     return { ok: false, locked: true, remainingAttempts: 0, lockedForSec: Math.ceil((a.lockedUntil - now) / 1000) };
   }
-  const raw = await SecureStore.getItemAsync(pinKey(staffId));
+  const raw = await secureGet(pinKey(staffId));
   if (!raw) return { ok: false, locked: false, remainingAttempts: MAX_ATTEMPTS, lockedForSec: 0 };
   const { salt, hash } = JSON.parse(raw);
   if ((await hashPin(salt, pin)) === hash) {
@@ -63,9 +71,9 @@ export async function biometricAvailable() {
   } catch { return false; }
 }
 export async function isBiometricEnrolled(staffId) {
-  return (await SecureStore.getItemAsync(bioKey(staffId))) === '1';
+  return (await secureGet(bioKey(staffId))) === '1';
 }
-export async function enrollBiometric(staffId) { await SecureStore.setItemAsync(bioKey(staffId), '1'); }
+export async function enrollBiometric(staffId) { await secureSet(bioKey(staffId), '1'); }
 export async function biometricLogin(displayName) {
   const res = await LocalAuthentication.authenticateAsync({
     promptMessage: `Unlock Annalog for ${displayName}`,
