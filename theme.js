@@ -14,7 +14,17 @@ export const colors = {
   border: '#E2E9EB',
   text: '#15292E',
   textMuted: '#5B7178',
+  // aliases used by the EHR screens (contract names)
+  success: '#2E9E6B',
+  successSoft: '#E3F3EB',
+  warning: '#C88A2D',
+  warningSoft: '#F8EEDD',
+  info: '#1565C0',
+  infoSoft: '#E3F2FD',
+  surface: '#FFFFFF',
 };
+
+export const radius = { sm: 6, md: 10, lg: 14 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 
