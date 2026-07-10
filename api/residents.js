@@ -14,6 +14,18 @@ export function decorateResident(r) {
   };
 }
 
+// Chart banner: the always-visible safety strip at the top of a resident's
+// chart — identity, room, code status, risk flags, active allergies.
+export async function getChartBanner(residentId) {
+  const r = byId('residents', residentId);
+  if (!r) throw new Error(`no resident ${residentId}`);
+  await logAccess('read', 'resident_banner', residentId);
+  return {
+    resident: decorateResident(r),
+    allergies: all('allergies').filter((a) => a.resident_id === residentId && a.active),
+  };
+}
+
 export async function getResidents(opts = {}) {
   const ids = scopedResidentIds(opts);
   await logAccess('read', 'resident_list', null, { count: ids.size });
