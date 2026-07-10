@@ -25,6 +25,10 @@ import MoreScreen from './screens/admin/MoreScreen';
 import NatsChat from './NatsChat';
 import PortalScreen from './screens/suite/PortalScreen';
 import ServicePlaceholderScreen from './screens/suite/ServicePlaceholderScreen';
+import TrackBoardScreen from './screens/track/TrackBoardScreen';
+import TrackPeopleScreen from './screens/track/TrackPeopleScreen';
+import TrackTimelineScreen from './screens/track/TrackTimelineScreen';
+import TrackInsightsScreen from './screens/track/TrackInsightsScreen';
 import { serviceByKey } from './suite/services';
 
 const Tab = createBottomTabNavigator();
@@ -129,8 +133,16 @@ function makeTabs(defs) {
   };
 }
 
+const TRACK_TABS = [
+  ['Board', 'grid', wrap(TrackBoardScreen, 'AnnalogTrack — Live board')],
+  ['People', 'people', wrap(TrackPeopleScreen, 'AnnalogTrack — People')],
+  ['Timeline', 'time', wrap(TrackTimelineScreen, 'AnnalogTrack — Timeline')],
+  ['Insights', 'bar-chart', wrap(TrackInsightsScreen, 'AnnalogTrack — Insights')],
+];
+
 const CaregiverTabs = makeTabs(CAREGIVER_TABS);
 const AdminTabs = makeTabs(ADMIN_TABS);
+const TrackTabs = makeTabs(TRACK_TABS);
 
 // The suite: Annalog is a family of services. The portal is the app grid;
 // each live service mounts its own navigator underneath.
@@ -145,6 +157,7 @@ function SuiteNavigator({ role }) {
     >
       <RootStack.Screen name="portal" component={PortalScreen} />
       <RootStack.Screen name="care" component={CareTabs} />
+      <RootStack.Screen name="track" component={TrackTabs} />
       <RootStack.Screen
         name="placeholder"
         component={ServicePlaceholderScreen}
