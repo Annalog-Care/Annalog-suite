@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { Pressable } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -21,19 +22,39 @@ import StaffScreen from './screens/admin/StaffScreen';
 import CensusScreen from './screens/admin/CensusScreen';
 import ReportsScreen from './screens/admin/ReportsScreen';
 import MoreScreen from './screens/admin/MoreScreen';
+import NatsChat from './NatsChat';
+import PortalScreen from './screens/suite/PortalScreen';
+import ServicePlaceholderScreen from './screens/suite/ServicePlaceholderScreen';
+import { serviceByKey } from './suite/services';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const stackScreenOptions = {
+// Header control on every service screen: back to the Annalog portal.
+// navigate('portal') bubbles from nested navigators up to the root stack.
+function SuiteButton({ navigation }) {
+  return (
+    <Pressable onPress={() => navigation.navigate('portal')} hitSlop={10}
+      accessibilityLabel="Annalog services">
+      <Ionicons name="apps" size={22} color="#fff" />
+    </Pressable>
+  );
+}
+
+const baseHeaderOptions = {
   headerStyle: { backgroundColor: colors.primary },
   headerTintColor: '#fff',
   headerTitleStyle: { fontWeight: '700' },
 };
 
+const stackScreenOptions = ({ navigation }) => ({
+  ...baseHeaderOptions,
+  headerRight: () => <SuiteButton navigation={navigation} />,
+});
+
 function AuthStack() {
   return (
-    <Stack.Navigator screenOptions={stackScreenOptions}>
+    <Stack.Navigator screenOptions={baseHeaderOptions}>
       <Stack.Screen name="Roster" component={RosterScreen} options={{ title: 'Hale Aloha — who are you?' }} />
       <Stack.Screen name="Pin" component={PinScreen} options={{ title: 'PIN' }} />
       <Stack.Screen name="Geofence" component={GeofenceScreen} options={{ title: 'Location check' }} />
@@ -74,6 +95,7 @@ const CAREGIVER_TABS = [
   ['Residents', 'people', ResidentsStack],
   ['Schedule', 'calendar', wrap(ScheduleScreen, 'Schedule')],
   ['Messages', 'chatbubbles', wrap(MessagesScreen, 'Messages')],
+  ['Chat', 'globe', wrap(NatsChat, 'Chat')],
 ];
 
 const ADMIN_TABS = [
@@ -82,6 +104,7 @@ const ADMIN_TABS = [
   ['Census', 'bed', CensusStack],
   ['Reports', 'document-text', wrap(ReportsScreen, 'Reports')],
   ['More', 'ellipsis-horizontal', wrap(MoreScreen, 'More')],
+  ['Chat', 'globe', wrap(NatsChat, 'Chat')],
 ];
 
 function makeTabs(defs) {
@@ -109,13 +132,39 @@ function makeTabs(defs) {
 const CaregiverTabs = makeTabs(CAREGIVER_TABS);
 const AdminTabs = makeTabs(ADMIN_TABS);
 
+// The suite: Annalog is a family of services. The portal is the app grid;
+// each live service mounts its own navigator underneath.
+const RootStack = createNativeStackNavigator();
+
+function SuiteNavigator({ role }) {
+  const CareTabs = role === 'admin' ? AdminTabs : CaregiverTabs;
+  return (
+    <RootStack.Navigator
+      initialRouteName={role === 'admin' ? 'portal' : 'care'}
+      screenOptions={{ headerShown: false }}
+    >
+      <RootStack.Screen name="portal" component={PortalScreen} />
+      <RootStack.Screen name="care" component={CareTabs} />
+      <RootStack.Screen
+        name="placeholder"
+        component={ServicePlaceholderScreen}
+        options={({ route }) => ({
+          headerShown: true,
+          title: serviceByKey(route.params.service)?.name ?? 'Annalog',
+          ...baseHeaderOptions,
+        })}
+      />
+    </RootStack.Navigator>
+  );
+}
+
 function Root() {
   const { ready, session, locked } = useSession();
   if (!ready) return <LoadingView />;
   return (
     <NavigationContainer>
       <StatusBar style="light" />
-      {!session ? <AuthStack /> : session.role === 'admin' ? <AdminTabs /> : <CaregiverTabs />}
+      {!session ? <AuthStack /> : <SuiteNavigator role={session.role} />}
       {session && locked && <LockScreen />}
     </NavigationContainer>
   );
