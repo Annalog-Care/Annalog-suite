@@ -50,6 +50,7 @@ export function buildSeed() {
     reminders: REMINDERS.map((r) => ({ ...r })),
     geofences: GEOFENCES.map((g) => ({ ...g, definition: { ...g.definition, center: { ...g.definition.center } } })),
     position_pings: [],
+    room_events: [],
     assets: [...ASSETS],
     work_orders: WORK_ORDERS.map((w) => ({ ...w })),
     work_order_assignees: [...WORK_ORDER_ASSIGNEES],

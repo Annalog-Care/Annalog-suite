@@ -3,11 +3,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { buildSeed } from './seed';
 
-const STORAGE_KEY = 'annalog.db.v1';
+const STORAGE_KEY = 'annalog.db.v2'; // v2: adds room_events (AnnalogTrack)
 
 const APPEND_ONLY = new Set([
   'medication_administrations', 'vitals_observations', 'adl_events',
   'clock_events', 'position_pings', 'health_notes', 'phi_access',
+  'room_events',
 ]);
 
 let db = null;
