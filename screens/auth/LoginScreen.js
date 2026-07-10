@@ -11,7 +11,16 @@ import { colors, spacing, radius, type, shadow } from '../../theme';
 import { useSession } from '../../contexts/SessionContext';
 import { listRosterStaff, DEFAULT_PASSWORD } from '../../api/auth';
 import { setPassword } from '../../api/authGateway';
+import { getStaff } from '../../api/caregiversGateway';
+import { USE_BACKEND } from '../../api/config';
 import { useApi } from '../../hooks/useApi';
+
+// Demo chips must list accounts that can actually sign in: the Postgres
+// staff directory in backend mode, the mock roster otherwise.
+async function listSignableAccounts() {
+  const staff = USE_BACKEND ? await getStaff() : await listRosterStaff();
+  return staff.filter((s) => s.email);
+}
 
 export default function LoginScreen() {
   const { passwordLogin } = useSession();
@@ -23,7 +32,7 @@ export default function LoginScreen() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const { data: roster } = useApi(listRosterStaff, []);
+  const { data: roster } = useApi(listSignableAccounts, []);
 
   const signIn = async () => {
     setBusy(true); setError(null);
