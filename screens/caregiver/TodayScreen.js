@@ -10,6 +10,7 @@ import { useSession } from '../../contexts/SessionContext';
 import { Screen, LoadingView, ErrorView, SectionCard, Chip, PrimaryButton, fmtTime, fmtDateTime } from '../../components/ui';
 import { colors, spacing, type } from '../../theme';
 import { todayISO } from '../../data/dates';
+import TrackWhereAmI from '../../components/TrackWhereAmI';
 
 async function loadToday() {
   const [clock, due, reminders, escalations, events, abnormal, shifts] = await Promise.all([
@@ -40,6 +41,7 @@ export default function TodayScreen() {
   return (
     <Screen>
       <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />} contentContainerStyle={{ paddingBottom: spacing.xl }}>
+        <TrackWhereAmI />
         <SectionCard title={`Aloha, ${session.caregiver.given_name}`}>
           <Text style={type.caption}>
             {currentShift
