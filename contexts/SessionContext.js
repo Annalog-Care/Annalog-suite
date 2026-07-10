@@ -2,7 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { initStore, all } from '../data/store';
-import { login as apiLogin, logout as apiLogout } from '../api/auth';
+import { login as apiLogin } from '../api/auth';
+import { loginWithPassword as apiPasswordLogin, logout as apiLogout } from '../api/authGateway';
 
 const Ctx = createContext(null);
 
@@ -36,6 +37,14 @@ export function SessionProvider({ children }) {
     finishLogin: async (staffId, geofence, opts) => {
       const s = await apiLogin(staffId, geofence, opts);
       setSessionState(s); setLocked(false);
+      return s;
+    },
+    // Email/password sign-in for the suite. When the onboarding default was
+    // used, the caller keeps the user on the login screen to set a real
+    // password first — so we only activate the session otherwise.
+    passwordLogin: async (email, password) => {
+      const s = await apiPasswordLogin(email, password);
+      if (!s.must_set_password) { setSessionState(s); setLocked(false); }
       return s;
     },
     logout: async () => { await apiLogout(); setSessionState(null); setLocked(false); },

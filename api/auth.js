@@ -2,8 +2,9 @@
 // biometrics (Face ID via expo-local-authentication), geofence check, sessions.
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import * as Crypto from 'expo-crypto';
+import { sha256 } from 'js-sha256';
 import * as LocalAuthentication from 'expo-local-authentication';
+import { randomUUID } from '../utils/uuid';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { all, byId, insert, update } from '../data/store';
@@ -26,8 +27,10 @@ export async function listRosterStaff() {
     .slice().sort((a, b) => a.given_name.localeCompare(b.given_name));
 }
 
+// Pure-JS SHA-256: same hex output as expo-crypto's digestStringAsync, but it
+// also works on insecure http:// origins where the WebCrypto API is missing.
 async function hashPin(salt, pin) {
-  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${pin}`);
+  return sha256(`${salt}:${pin}`);
 }
 
 export async function hasPin(staffId) {
@@ -35,7 +38,7 @@ export async function hasPin(staffId) {
 }
 
 export async function setPin(staffId, pin) {
-  const salt = Crypto.randomUUID();
+  const salt = randomUUID();
   const hash = await hashPin(salt, pin);
   await secureSet(pinKey(staffId), JSON.stringify({ salt, hash }));
   attempts[staffId] = { count: 0, lockedUntil: 0 };
@@ -114,7 +117,7 @@ export async function login(staffId, geofence, { override = false } = {}) {
   const session = {
     caregiver: staff, role: staff.role, care_setting_id: staff.care_setting_id,
     location_status: locationStatus, started_at: new Date().toISOString(),
-    session_id: Crypto.randomUUID(),
+    session_id: randomUUID(),
   };
   setSession(session);
   await insert('app_sessions', {
@@ -123,7 +126,7 @@ export async function login(staffId, geofence, { override = false } = {}) {
   });
   if (geofence.lat != null) {
     await insert('position_pings', {
-      id: Crypto.randomUUID(), occurred_at: session.started_at,
+      id: randomUUID(), occurred_at: session.started_at,
       subject_kind: 'caregiver', subject_id: staffId, source: 'app_gps',
       lat: geofence.lat, lng: geofence.lng, accuracy_m: geofence.accuracy_m ?? null,
     });
@@ -135,4 +138,42 @@ export async function logout() {
   const s = peekSession();
   if (s) await update('app_sessions', s.session_id, { ended_at: new Date().toISOString() });
   clearSession();
+}
+
+// --- Email + password login (Annalog Suite) ---------------------------------
+// Every staff member signs in with their work email. Passwords are stored as
+// salted hashes (SecureStore on device, localStorage on web). Until someone
+// sets their own password, the facility onboarding default is accepted and
+// the app forces a password change on first sign-in.
+export const DEFAULT_PASSWORD = 'annalog123';
+const pwKey = (email) => `annalog.pw.${email.toLowerCase()}`;
+
+export async function loginWithPassword(email, password) {
+  const staff = all('staff').find(
+    (s) => s.active && s.email?.toLowerCase() === email.trim().toLowerCase()
+  );
+  if (!staff) throw new Error('No account found for that email');
+  const raw = await secureGet(pwKey(staff.email));
+  let mustSetPassword = false;
+  if (raw) {
+    const { salt, hash } = JSON.parse(raw);
+    if ((await hashPin(salt, password)) !== hash) throw new Error('Incorrect password');
+  } else {
+    if (password !== DEFAULT_PASSWORD) throw new Error('Incorrect password');
+    mustSetPassword = true;
+  }
+  // Location is recorded, never blocking: the suite portal is also used
+  // off-site (admins, on-call staff), so geofence is informational here.
+  const geofence = await checkGeofence();
+  const session = await login(staff.id, geofence, { override: true });
+  return { ...session, must_set_password: mustSetPassword };
+}
+
+export async function setPassword(email, newPassword) {
+  if (!newPassword || newPassword.length < 8) {
+    throw new Error('Password must be at least 8 characters');
+  }
+  const salt = randomUUID();
+  const hash = await hashPin(salt, newPassword);
+  await secureSet(pwKey(email), JSON.stringify({ salt, hash }));
 }

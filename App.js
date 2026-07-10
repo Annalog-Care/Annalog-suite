@@ -8,9 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from './theme';
 import { SessionProvider, useSession } from './contexts/SessionContext';
 import { LoadingView } from './components/ui';
-import RosterScreen from './screens/auth/RosterScreen';
-import PinScreen from './screens/auth/PinScreen';
-import GeofenceScreen from './screens/auth/GeofenceScreen';
+import LoginScreen from './screens/auth/LoginScreen';
 import LockScreen from './screens/auth/LockScreen';
 import TodayScreen from './screens/caregiver/TodayScreen';
 import ScheduleScreen from './screens/caregiver/ScheduleScreen';
@@ -58,10 +56,8 @@ const stackScreenOptions = ({ navigation }) => ({
 
 function AuthStack() {
   return (
-    <Stack.Navigator screenOptions={baseHeaderOptions}>
-      <Stack.Screen name="Roster" component={RosterScreen} options={{ title: 'Hale Aloha — who are you?' }} />
-      <Stack.Screen name="Pin" component={PinScreen} options={{ title: 'PIN' }} />
-      <Stack.Screen name="Geofence" component={GeofenceScreen} options={{ title: 'Location check' }} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Login" component={LoginScreen} />
     </Stack.Navigator>
   );
 }
