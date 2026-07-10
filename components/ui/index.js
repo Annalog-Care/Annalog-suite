@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Line, Polyline, Rect } from 'react-native-svg';
-import { colors, spacing, radius, type } from '../../theme';
+import { colors, spacing, radius, type, shadow } from '../../theme';
 
 export function Screen({ children, style }) {
   return <SafeAreaView edges={['bottom']} style={[styles.screen, style]}>{children}</SafeAreaView>;
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   errTitle: { ...type.heading, marginTop: spacing.md, textAlign: 'center' },
   errMsg: { ...type.caption, textAlign: 'center', marginVertical: spacing.md },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginHorizontal: spacing.lg, marginTop: spacing.md },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginHorizontal: spacing.lg, marginTop: spacing.md, ...shadow },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   chip: { borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: 3, marginRight: spacing.xs, marginBottom: spacing.xs, alignSelf: 'flex-start' },
   chipText: { fontSize: 12, fontWeight: '600' },

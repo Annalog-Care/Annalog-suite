@@ -152,7 +152,7 @@ function SuiteNavigator({ role }) {
   const CareTabs = role === 'admin' ? AdminTabs : CaregiverTabs;
   return (
     <RootStack.Navigator
-      initialRouteName={role === 'admin' ? 'portal' : 'care'}
+      initialRouteName="portal"
       screenOptions={{ headerShown: false }}
     >
       <RootStack.Screen name="portal" component={PortalScreen} />
