@@ -4,6 +4,7 @@ import { ScrollView, Text, View, StyleSheet, RefreshControl } from 'react-native
 import {
   getClockState, clockIn, clockOut, getDueMeds, getReminders, acknowledgeReminder,
   getUnackedEscalations, acknowledge, getCalendarEvents, getAbnormalVitals, getMyShifts,
+  get24hReport,
 } from '../../api/client';
 import { useApi } from '../../hooks/useApi';
 import { useSession } from '../../contexts/SessionContext';
@@ -13,11 +14,12 @@ import { todayISO } from '../../data/dates';
 import TrackWhereAmI from '../../components/TrackWhereAmI';
 
 async function loadToday() {
-  const [clock, due, reminders, escalations, events, abnormal, shifts] = await Promise.all([
+  const [clock, due, reminders, escalations, events, abnormal, shifts, report] = await Promise.all([
     getClockState(), getDueMeds(), getReminders(), getUnackedEscalations(),
     getCalendarEvents({ date: todayISO() }), getAbnormalVitals(), getMyShifts(),
+    get24hReport(),
   ]);
-  return { clock, due, reminders, escalations, events, abnormal, shifts };
+  return { clock, due, reminders, escalations, events, abnormal, shifts, report };
 }
 
 export default function TodayScreen() {
@@ -28,7 +30,7 @@ export default function TodayScreen() {
   if (loading) return <LoadingView />;
   if (error) return <ErrorView message={error} onRetry={reload} />;
 
-  const { clock, due, reminders, escalations, events, abnormal, shifts } = data;
+  const { clock, due, reminders, escalations, events, abnormal, shifts, report } = data;
   const currentShift = shifts.upcoming.find((s) => s.starts_at <= new Date().toISOString());
   const pendingReminders = reminders.filter((r) => ['pending', 'dispatched'].includes(r.status));
 
@@ -108,6 +110,22 @@ export default function TodayScreen() {
                 <Chip label={fmtTime(r.due_at)} tone="warning" />
               </View>
               <PrimaryButton title="Done" tone="success" onPress={async () => { await acknowledgeReminder(r.id); reload(); }} />
+            </View>
+          ))}
+        </SectionCard>
+
+        <SectionCard title={`24-hour report (${report.length})`}>
+          {report.length === 0 && <Text style={type.caption}>No notes in the last 24 hours.</Text>}
+          {report.slice(0, 8).map((n) => (
+            <View key={n.id} style={styles.item}>
+              <View style={styles.itemRow}>
+                <Text style={[type.body, { fontWeight: '600', flex: 1 }]}>
+                  {n.resident ? `${n.resident.given_name} ${n.resident.family_name}` : 'Facility'}
+                </Text>
+                {n.kind === 'soap' && <Chip label="SOAP" tone="primary" />}
+                <Text style={type.caption}>{fmtTime(n.occurred_at)}</Text>
+              </View>
+              <Text style={type.caption} numberOfLines={2}>{n.body}</Text>
             </View>
           ))}
         </SectionCard>
