@@ -41,3 +41,8 @@ yarn-error.*
 /android
 .claude/worktrees/
 .superpowers/
+
+# local scratch backups
+*.original
+*.original.js
+*.beforepin.js

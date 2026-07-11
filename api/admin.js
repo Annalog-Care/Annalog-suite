@@ -1,5 +1,5 @@
 // Admin-only operations: staff, assignments, census, work orders, geofence, settings, dashboard.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, byId, insert, update } from '../data/store';
 import { getSession, isAdmin } from './session';
 import { logAccess } from './audit';
@@ -19,7 +19,7 @@ export async function saveStaff(row) {
   if (row.id) return update('staff', row.id, row);
   const s = getSession();
   return insert('staff', {
-    id: Crypto.randomUUID(), care_setting_id: s.care_setting_id,
+    id: randomUUID(), care_setting_id: s.care_setting_id,
     role: 'caregiver', active: true, photo_color: '#00695C', ...row,
   });
 }
@@ -47,7 +47,7 @@ export async function resetStaffPin(staffId) {
 export async function assignResident(caregiverId, residentId) {
   guard();
   return insert('caregiver_assignments', {
-    id: Crypto.randomUUID(), caregiver_id: caregiverId, resident_id: residentId,
+    id: randomUUID(), caregiver_id: caregiverId, resident_id: residentId,
     valid_from: new Date().toISOString(), valid_to: null,
   });
 }
@@ -80,7 +80,7 @@ export async function moveIn(residentId, bedId) {
   const existing = all('presence_status').find((p) => p.resident_id === residentId);
   if (!existing) all('presence_status').push({ resident_id: residentId, status: 'present', effective_at: new Date().toISOString(), note: null });
   return insert('occupancy', {
-    id: Crypto.randomUUID(), resident_id: residentId, bed_id: bedId,
+    id: randomUUID(), resident_id: residentId, bed_id: bedId,
     moved_in_at: new Date().toISOString(), moved_out_at: null,
   });
 }
@@ -126,7 +126,7 @@ export async function saveResident(row) {
   await logAccess('write', 'resident', row.id ?? null);
   if (row.id) return update('residents', row.id, row);
   const s = getSession();
-  return insert('residents', { id: Crypto.randomUUID(), care_setting_id: s.care_setting_id, photo_color: '#00838F', ...row });
+  return insert('residents', { id: randomUUID(), care_setting_id: s.care_setting_id, photo_color: '#00838F', ...row });
 }
 
 export async function saveFlag(residentId, flagType, value) {
@@ -134,14 +134,14 @@ export async function saveFlag(residentId, flagType, value) {
   const existing = all('status_flags').find((f) => f.resident_id === residentId && f.flag_type === flagType);
   await logAccess('write', 'status_flags', residentId, { flagType, value });
   if (existing) return update('status_flags', existing.id, { value });
-  return insert('status_flags', { id: Crypto.randomUUID(), resident_id: residentId, flag_type: flagType, value });
+  return insert('status_flags', { id: randomUUID(), resident_id: residentId, flag_type: flagType, value });
 }
 
 export async function saveDietary(row) {
   guard();
   await logAccess('write', 'dietary_orders', row.resident_id);
   if (row.id) return update('dietary_orders', row.id, row);
-  return insert('dietary_orders', { id: Crypto.randomUUID(), status: 'active', restrictions: [], texture: 'regular', ...row });
+  return insert('dietary_orders', { id: randomUUID(), status: 'active', restrictions: [], texture: 'regular', ...row });
 }
 
 // ---- work orders ----
@@ -167,20 +167,20 @@ export async function saveWorkOrder(row) {
     return update('work_orders', row.id, row);
   }
   return insert('work_orders', {
-    id: Crypto.randomUUID(), asset_id: null, opened_by: s.caregiver.id,
+    id: randomUUID(), asset_id: null, opened_by: s.caregiver.id,
     status: 'open', priority: 'normal', opened_at: new Date().toISOString(), closed_at: null, ...row,
   });
 }
 
 export async function assignWorkOrder(workOrderId, staffId, role = 'assignee') {
   guard();
-  return insert('work_order_assignees', { id: Crypto.randomUUID(), work_order_id: workOrderId, staff_id: staffId, role });
+  return insert('work_order_assignees', { id: randomUUID(), work_order_id: workOrderId, staff_id: staffId, role });
 }
 
 export async function addMaintenanceNote(workOrderId, body) {
   guard();
   const s = getSession();
-  return insert('maintenance_notes', { id: Crypto.randomUUID(), work_order_id: workOrderId, author_id: s.caregiver.id, body, created_at: new Date().toISOString() });
+  return insert('maintenance_notes', { id: randomUUID(), work_order_id: workOrderId, author_id: s.caregiver.id, body, created_at: new Date().toISOString() });
 }
 
 // ---- geofence & settings ----

@@ -1,5 +1,5 @@
 // Template-driven structured assessments. Score = sum of selected option points.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert } from '../data/store';
 import { getSession } from './session';
 import { logAccess } from './audit';
@@ -52,7 +52,7 @@ export async function getAssessments(residentId) {
 export async function submitAssessment({ resident_id, assessment_type, responses }) {
   const s = getSession();
   const row = {
-    id: Crypto.randomUUID(), resident_id, assessment_type, responses,
+    id: randomUUID(), resident_id, assessment_type, responses,
     score: scoreAssessment(assessment_type, responses),
     completed_by: s.caregiver.id, completed_at: new Date().toISOString(),
   };

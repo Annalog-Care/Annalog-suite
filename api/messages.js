@@ -1,5 +1,5 @@
 // Threaded messaging with per-recipient delivered/read/acknowledged receipts.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, byId, insert } from '../data/store';
 import { getSession, isAdmin } from './session';
 
@@ -45,7 +45,7 @@ export async function sendMessage({ type, body, recipient_ids, parent_id = null 
   const s = getSession();
   if (type === 'broadcast' && !isAdmin()) throw new Error('broadcast is admin only');
   const parent = parent_id ? byId('messages', parent_id) : null;
-  const id = Crypto.randomUUID();
+  const id = randomUUID();
   const now = new Date().toISOString();
   const msg = {
     id, created_at: now, sender_id: s.caregiver.id, type, body,

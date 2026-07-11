@@ -1,12 +1,12 @@
 // HIPAA-style PHI access log. Reads are app-emitted (api functions call logAccess).
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert } from '../data/store';
 import { getSession, isAdmin } from './session';
 
 export async function logAccess(action, entity, subjectResidentId, context = {}) {
   const s = getSession();
   await insert('phi_access', {
-    id: Crypto.randomUUID(), event_time: new Date().toISOString(),
+    id: randomUUID(), event_time: new Date().toISOString(),
     actor: s.caregiver.id, action, entity,
     subject_resident_id: subjectResidentId ?? null, context,
   });

@@ -1,5 +1,5 @@
 // Incident reports (schema extension): submit → admin review queue → closed.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert, update } from '../data/store';
 import { getSession, isAdmin } from './session';
 import { logAccess } from './audit';
@@ -17,7 +17,7 @@ export async function getIncidents({ residentId, status } = {}) {
 export async function submitIncident(report) {
   const s = getSession();
   const row = {
-    id: Crypto.randomUUID(), reported_by: s.caregiver.id,
+    id: randomUUID(), reported_by: s.caregiver.id,
     occurred_at: report.occurred_at ?? new Date().toISOString(),
     witnesses: [], injuries: [],
     notified: { family: false, physician: false, state: false },

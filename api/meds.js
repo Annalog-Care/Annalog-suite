@@ -1,5 +1,5 @@
 // eMAR: med orders, administrations, and the due/overdue pass computation.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, byId } from '../data/store';
 import { insert } from '../data/store';
 import { getSession } from './session';
@@ -24,7 +24,7 @@ export async function getAdministrations(residentId, medOrderId) {
 export async function recordAdministration({ resident_id, med_order_id, status, dose_given, note }) {
   const s = getSession();
   const row = {
-    id: Crypto.randomUUID(), administered_at: new Date().toISOString(),
+    id: randomUUID(), administered_at: new Date().toISOString(),
     resident_id, med_order_id, status,
     dose_given: status === 'given' ? dose_given : null,
     administered_by: s.caregiver.id, note: note ?? null,

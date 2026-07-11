@@ -1,5 +1,5 @@
 // Shifts and the facility calendar.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert, update } from '../data/store';
 import { getSession, isAdmin } from './session';
 import { scopedResidentIds } from './_scope';
@@ -23,7 +23,7 @@ export async function getShifts({ caregiverId, from, to } = {}) {
 
 export async function createShift({ caregiver_id, starts_at, ends_at, role_title = 'Caregiver' }) {
   if (!isAdmin()) throw new Error('admin only');
-  return insert('shifts', { id: Crypto.randomUUID(), caregiver_id, starts_at, ends_at, role_title, status: 'scheduled' });
+  return insert('shifts', { id: randomUUID(), caregiver_id, starts_at, ends_at, role_title, status: 'scheduled' });
 }
 
 export async function updateShiftStatus(shiftId, status) {
@@ -41,5 +41,5 @@ export async function getCalendarEvents({ date, residentId } = {}) {
 }
 
 export async function createCalendarEvent({ kind, title, starts_at, ends_at, rrule = null, resident_id = null, caregiver_id = null, props = {} }) {
-  return insert('calendar_events', { id: Crypto.randomUUID(), kind, title, starts_at, ends_at, rrule, resident_id, caregiver_id, props });
+  return insert('calendar_events', { id: randomUUID(), kind, title, starts_at, ends_at, rrule, resident_id, caregiver_id, props });
 }

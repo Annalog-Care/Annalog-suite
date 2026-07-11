@@ -15,6 +15,10 @@ jest.mock('expo-secure-store', () => {
 });
 jest.mock('expo-crypto', () => ({
   randomUUID: () => `uuid-${++global.__uuidCounter || (global.__uuidCounter = 1)}`,
+  getRandomValues: (arr) => {
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    return arr;
+  },
   digestStringAsync: jest.fn(async (_alg, data) => `sha256:${data}`),
   CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
 }));

@@ -1,5 +1,5 @@
 // Vitals observations (LOINC-coded) with abnormal-range flagging.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, byId, insert } from '../data/store';
 import { getSession } from './session';
 import { scopedResidentIds } from './_scope';
@@ -34,7 +34,7 @@ export async function getVitals(residentId, code) {
 export async function recordVital({ resident_id, code, value_numeric, unit, method = 'manual' }) {
   const s = getSession();
   const row = {
-    id: Crypto.randomUUID(), observed_at: new Date().toISOString(),
+    id: randomUUID(), observed_at: new Date().toISOString(),
     resident_id, code_system: 'loinc', code, value_numeric, unit, method,
     props: { recorded_by: s.caregiver.id },
   };

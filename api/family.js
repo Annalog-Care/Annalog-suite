@@ -1,5 +1,5 @@
 // Family engagement log (schema extension).
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert } from '../data/store';
 import { getSession } from './session';
 import { logAccess } from './audit';
@@ -13,7 +13,7 @@ export async function getFamilyUpdates(residentId) {
 export async function postFamilyUpdate({ resident_id, body, visibility = 'family', props = {} }) {
   const s = getSession();
   const row = {
-    id: Crypto.randomUUID(), resident_id, author_id: s.caregiver.id,
+    id: randomUUID(), resident_id, author_id: s.caregiver.id,
     body, occurred_at: new Date().toISOString(), visibility, props,
   };
   await insert('family_updates', row);

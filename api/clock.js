@@ -1,5 +1,5 @@
 // GPS-stamped clock in/out (EVV-style), linked to today's shift.
-import * as Crypto from 'expo-crypto';
+import { randomUUID } from '../utils/uuid';
 import { all, insert } from '../data/store';
 import { getSession } from './session';
 import { checkGeofence } from './auth';
@@ -19,7 +19,7 @@ async function record(eventType) {
   const shift = all('shifts').find((x) =>
     x.caregiver_id === s.caregiver.id && x.starts_at <= now && x.ends_at >= now) ?? null;
   const row = {
-    id: Crypto.randomUUID(), occurred_at: now, caregiver_id: s.caregiver.id,
+    id: randomUUID(), occurred_at: now, caregiver_id: s.caregiver.id,
     event_type: eventType, source: 'app', shift_id: shift?.id ?? null,
     lat: geo.lat ?? null, lng: geo.lng ?? null, accuracy_m: geo.accuracy_m ?? null,
     geofence_status: geo.status,
@@ -27,7 +27,7 @@ async function record(eventType) {
   await insert('clock_events', row);
   if (geo.lat != null) {
     await insert('position_pings', {
-      id: Crypto.randomUUID(), occurred_at: now, subject_kind: 'caregiver',
+      id: randomUUID(), occurred_at: now, subject_kind: 'caregiver',
       subject_id: s.caregiver.id, source: 'app_gps',
       lat: geo.lat, lng: geo.lng, accuracy_m: geo.accuracy_m ?? null,
     });
